@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Acervo - bucket das capas e role do app (lab da etapa 2, AWS Architect Professional, LINUXtips)
+
+Parameters:
+  Versionamento:
+    Type: String
+    AllowedValues: [Desligado, Ligado]
+    Default: Desligado
+    Description: Liga o versionamento do bucket das capas.
+
+Conditions:
+  VersionamentoLigado: !Equals [!Ref Versionamento, Ligado]
+
+Resources:
+  BucketCapas:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub acervo-capas-${AWS::AccountId}
+      VersioningConfiguration: !If
+        - VersionamentoLigado
+        - Status: Enabled
+        - !Ref AWS::NoValue
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      Tags:
+        - Key: Projeto
+          Value: acervo
+
+  RoleApp:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: acervo-app
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: ler-capas
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ListarCapas
+                Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt BucketCapas.Arn
+              - Sid: LerCapas
+                Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub ${BucketCapas.Arn}/*
+      Tags:
+        - Key: Projeto
+          Value: acervo
+
+Outputs:
+  BucketCapas:
+    Description: Nome do bucket das capas
+    Value: !Ref BucketCapas
+  RoleAppArn:
+    Description: ARN da role do app
+    Value: !GetAtt RoleApp.Arn

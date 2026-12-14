@@ -1,0 +1,16 @@
+[Unit]
+Description=Acervo - catalogo de livros e discos
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=acervo
+Environment=ACERVO_PORTA=80
+Environment=ACERVO_SQLITE=/var/lib/acervo/acervo.db
+ExecStart=/usr/bin/python3 /opt/acervo/acervo.py
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+StateDirectory=acervo
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

@@ -37,7 +37,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs
 
-VERSAO = "1.1"
+VERSAO = "1.2"
 PORTA = int(os.environ.get("ACERVO_PORTA", "80"))
 SQLITE = os.environ.get("ACERVO_SQLITE", "/var/lib/acervo/acervo.db")
 CAPAS_DIR = os.environ.get("ACERVO_CAPAS_DIR", "/var/lib/acervo/capas")
@@ -61,6 +61,33 @@ ITENS_INICIAIS = [
     (9, "CD", "Little Broken Hearts", "Norah Jones", "09.svg"),
     (10, "CD", "The Best of Simon & Garfunkel", "Simon & Garfunkel", "10.svg"),
     (11, "DVD", "The Pink Floyd & Syd Barrett Story", "Pink Floyd", "11.svg"),
+    (12, "livro", "Meditaþ§es", "Marco AurÚlio", "12.svg"),
+    (13, "livro", "Cancioneiro", "Fernando Pessoa", "13.svg"),
+    (14, "livro", "FernÒo Capelo Gaivota", "Richard Bach", "14.svg"),
+    (15, "livro", "Cem sonetos de amor", "Pablo Neruda", "15.svg"),
+    (16, "livro", "Zadig ou o destino", "Voltaire", "16.svg"),
+    (17, "livro", "Werther", "Goethe", "17.svg"),
+    (18, "livro", "Um inimigo do povo", "Ibsen", "18.svg"),
+    (19, "livro", "Discurso do mÚtodo", "Descartes", "19.svg"),
+    (20, "livro", "O eterno marido", "DostoiÚvski", "20.svg"),
+    (21, "livro", "Crime e castigo", "DostoiÚvski", "21.svg"),
+    (22, "livro", "Laranja mecÔnica", "Anthony Burgess", "22.svg"),
+    (23, "livro", "O poderoso chefÒo", "Mario Puzo", "23.svg"),
+    (24, "livro", "O prÝncipe", "Maquiavel", "24.svg"),
+    (25, "livro", "Do contrato social", "Rousseau", "25.svg"),
+    (26, "livro", "Cadeira de balanþo", "Carlos Drummond de Andrade", "26.svg"),
+    (27, "livro", "O aprendiz de feiticeiro", "Mario Quintana", "27.svg"),
+    (28, "livro", "Rota 66", "Caco Barcellos", "28.svg"),
+    (29, "livro", "Syd Barrett: Crazy Diamond", "Mike Watkinson e Pete Anderson", "29.svg"),
+    (30, "livro", "As raÝzes do rock", "Florent Mazzoleni", "30.svg"),
+    (31, "livro", "Clapton", "Eric Clapton", "31.svg"),
+    (32, "livro", "No tempo de Noel Rosa", "Almirante", "32.svg"),
+    (33, "livro", "Dewey: um gato entre livros", "Vicki Myron", "33.svg"),
+    (34, "vinil", "EdiþÒo dupla em 2 LPs", "Nat King Cole", "34.svg"),
+    (35, "CD", "Live at the BBC", "The Beatles", "35.svg"),
+    (36, "CD", "BarÒo Vermelho ao vivo", "BarÒo Vermelho", "36.svg"),
+    (37, "DVD", "Inside The Doors 1967-1969", "The Doors", "37.svg"),
+    (38, "DVD", "On the Beat Club", "The Beatles", "38.svg"),
 ]
 
 

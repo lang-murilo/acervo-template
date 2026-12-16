@@ -1,0 +1,32 @@
+# Publica a imagem do Acervo no GitHub Container Registry a cada mudança no app.
+# Só roda no repositório do curso (nos repositórios dos alunos, fica parado).
+name: container
+
+on:
+  push:
+    branches: [main]
+    paths: [app/**, capas/**, Dockerfile, .github/workflows/container.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publicar:
+    if: github.repository == 'lang-murilo/acervo-template'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/lang-murilo/acervo:latest
+            ghcr.io/lang-murilo/acervo:${{ github.sha }}

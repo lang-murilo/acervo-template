@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        pasta: [terraform, labs/etapa-02/terraform]
+        pasta: [terraform, labs/etapa-02/terraform, labs/etapa-07/terraform]
     defaults:
       run:
         working-directory: ${{ matrix.pasta }}

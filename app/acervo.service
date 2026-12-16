@@ -7,10 +7,14 @@ Wants=network-online.target
 User=acervo
 Environment=ACERVO_PORTA=80
 Environment=ACERVO_SQLITE=/var/lib/acervo/acervo.db
+Environment=ACERVO_CAPAS_DIR=/var/lib/acervo/capas
+Environment=AWS_REGION=us-east-1
+EnvironmentFile=-/etc/acervo.env
 ExecStart=/usr/bin/python3 /opt/acervo/acervo.py
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 StateDirectory=acervo
 Restart=always
+RestartSec=3
 
 [Install]
 WantedBy=multi-user.target

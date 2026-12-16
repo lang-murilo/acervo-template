@@ -25,7 +25,7 @@ def lambda_handler(event, context):
         "total": len(dados["itens"]),
         "por_tipo": dict(Counter(item["tipo"] for item in dados["itens"])),
         "banco": dados.get("banco"),
-        "origem": "agendado" if event.get("source") in ("aws.scheduler", "aws.events") else "manual",
+        "origem": event.get("origem", "manual"),
     }
     chave = f"relatorios/{agora:%Y-%m-%d}.json"
     s3.put_object(Bucket=os.environ["BUCKET"], Key=chave,

@@ -1,4 +1,4 @@
-# Etapa 3: VPC em 2 zonas, sub-redes públicas e privadas, internet gateway, um NAT e as rotas.
+# Etapa 3: VPC em 2 zonas, sub-redes públicas e privadas, internet gateway, NAT regional e as rotas.
 
 data "aws_availability_zones" "disponiveis" {
   state = "available"
@@ -7,17 +7,17 @@ data "aws_availability_zones" "disponiveis" {
 locals {
   zonas = slice(data.aws_availability_zones.disponiveis.names, 0, 2)
   publicas = {
-    a = { cidr = "10.0.0.0/24", zona = local.zonas[0] }
-    b = { cidr = "10.0.1.0/24", zona = local.zonas[1] }
+    a = { cidr = "10.20.0.0/24", zona = local.zonas[0] }
+    b = { cidr = "10.20.1.0/24", zona = local.zonas[1] }
   }
   privadas = {
-    a = { cidr = "10.0.10.0/24", zona = local.zonas[0] }
-    b = { cidr = "10.0.11.0/24", zona = local.zonas[1] }
+    a = { cidr = "10.20.10.0/24", zona = local.zonas[0] }
+    b = { cidr = "10.20.11.0/24", zona = local.zonas[1] }
   }
 }
 
 resource "aws_vpc" "acervo" {
-  cidr_block           = "10.0.0.0/16"
+  cidr_block           = "10.20.0.0/20"
   enable_dns_support   = true
   enable_dns_hostnames = true
   tags                 = { Name = "acervo-vpc" }
@@ -44,16 +44,13 @@ resource "aws_subnet" "privada" {
   tags              = { Name = "acervo-privada-${each.key}" }
 }
 
-resource "aws_eip" "nat" {
-  domain     = "vpc"
-  depends_on = [aws_internet_gateway.acervo]
-  tags       = { Name = "acervo-nat-eip" }
-}
-
+# NAT regional: um só para a VPC, sem sub-rede pública; ele acompanha as zonas onde há carga.
 resource "aws_nat_gateway" "acervo" {
-  allocation_id = aws_eip.nat.id
-  subnet_id     = aws_subnet.publica["a"].id
-  tags          = { Name = "acervo-nat" }
+  availability_mode = "regional"
+  connectivity_type = "public"
+  vpc_id            = aws_vpc.acervo.id
+  depends_on        = [aws_internet_gateway.acervo]
+  tags              = { Name = "acervo-nat" }
 }
 
 resource "aws_route_table" "publica" {

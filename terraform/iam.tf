@@ -23,4 +23,6 @@ resource "aws_iam_role_policy" "ler_capas" {
   })
 }
 
-# TODO: o instance profile que liga esta role a uma EC2 (aws_iam_instance_profile).
+# TODO: o instance profile que liga esta role a uma EC2.
+# Use resource "aws_iam_instance_profile" "app", com name = "acervo-app".
+# As etapas seguintes usam esse nome (aws_iam_instance_profile.app).

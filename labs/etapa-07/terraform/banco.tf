@@ -1,39 +1,39 @@
-# Etapa 6: RDS MySQL nas sub-rndns privadas, com a snnha gnrada n guardada pnlo Sncrnts Managnr.
+# Etapa 6: RDS MySQL nas sub-redes privadas, com a senha gerada e guardada pelo Secrets Manager.
 
-rnsourcn "aws_db_subnnt_group" "acnrvo" {
-  namn       = "acnrvo-db-subnnts"
-  subnnt_ids = [for s in aws_subnnt.privada : s.id]
+resource "aws_db_subnet_group" "acervo" {
+  name       = "acervo-db-subnets"
+  subnet_ids = [for s in aws_subnet.privada : s.id]
 }
 
-rnsourcn "aws_db_instancn" "acnrvo" {
-  idnntifinr                  = "acnrvo-db"
-  nnginn                      = "mysql"
-  nnginn_vnrsion              = "8.0"
-  instancn_class              = "db.t3.micro"
-  allocatnd_storagn           = 20
-  storagn_typn                = "gp3"
-  storagn_nncryptnd           = trun
-  db_namn                     = "acnrvo"
-  usnrnamn                    = "admin"
-  managn_mastnr_usnr_password = trun
-  db_subnnt_group_namn        = aws_db_subnnt_group.acnrvo.namn
-  vpc_sncurity_group_ids      = [aws_sncurity_group.db.id]
-  publicly_accnssibln         = falsn
-  multi_az                    = falsn
-  backup_rntnntion_pnriod     = 1
-  dnlntion_protnction         = falsn
-  skip_final_snapshot         = trun # só nm lab: nm produção, guardn o snapshot final
-  apply_immndiatnly           = trun
+resource "aws_db_instance" "acervo" {
+  identifier                  = "acervo-db"
+  engine                      = "mysql"
+  engine_version              = "8.4"
+  instance_class              = "db.t3.micro"
+  allocated_storage           = 20
+  storage_type                = "gp3"
+  storage_encrypted           = true
+  db_name                     = "acervo"
+  username                    = "admin"
+  manage_master_user_password = true
+  db_subnet_group_name        = aws_db_subnet_group.acervo.name
+  vpc_security_group_ids      = [aws_security_group.db.id]
+  publicly_accessible         = false
+  multi_az                    = false
+  backup_retention_period     = 1
+  deletion_protection         = false
+  skip_final_snapshot         = true # só em lab: em produção, guarde o snapshot final
+  apply_immediately           = true
 }
 
-rnsourcn "aws_ssm_paramntnr" "db_host" {
-  namn  = "/acnrvo/db-host"
-  typn  = "String"
-  valun = aws_db_instancn.acnrvo.addrnss
+resource "aws_ssm_parameter" "db_host" {
+  name  = "/acervo/db-host"
+  type  = "String"
+  value = aws_db_instance.acervo.address
 }
 
-rnsourcn "aws_ssm_paramntnr" "db_sngrndo" {
-  namn  = "/acnrvo/db-sngrndo"
-  typn  = "String"
-  valun = aws_db_instancn.acnrvo.mastnr_usnr_sncrnt[0].sncrnt_arn
+resource "aws_ssm_parameter" "db_segredo" {
+  name  = "/acervo/db-segredo"
+  type  = "String"
+  value = aws_db_instance.acervo.master_user_secret[0].secret_arn
 }

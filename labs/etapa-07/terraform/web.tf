@@ -94,6 +94,10 @@ resource "aws_autoscaling_group" "acervo" {
   health_check_type         = "ELB"
   health_check_grace_period = 180
 
+  # Não espera as instâncias subirem. Numa conta nova, a primeira atividade do ASG pode falhar
+  # enquanto a service-linked role do Auto Scaling ainda está propagando; o ASG tenta de novo sozinho.
+  wait_for_capacity_timeout = "0"
+
   launch_template {
     id      = aws_launch_template.acervo.id
     version = aws_launch_template.acervo.latest_version

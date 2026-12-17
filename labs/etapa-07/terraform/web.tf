@@ -73,12 +73,23 @@ resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.acervo.arn
   port              = 80
   protocol          = "HTTP"
+  # Os dois target groups já nascem no listener: EC2 com 100% do tráfego, ECS com 0%.
+  # Assim o acervo-ecs-tg fica associado ao ALB e o console do ECS consegue usá-lo.
   default_action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.ec2.arn
+    type = "forward"
+    forward {
+      target_group {
+        arn    = aws_lb_target_group.ec2.arn
+        weight = 100
+      }
+      target_group {
+        arn    = aws_lb_target_group.ecs.arn
+        weight = 0
+      }
+    }
   }
 
-  # Na etapa 7 você muda a divisão de tráfego no console. O Terraform não desfaz.
+  # Na etapa 7 você muda os pesos no console. O Terraform não desfaz.
   lifecycle {
     ignore_changes = [default_action]
   }

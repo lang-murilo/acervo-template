@@ -1,0 +1,25 @@
+# Confere formatação e sintaxe do Terraform a cada push. Não usa credencial AWS.
+name: terraform
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checar:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        pasta: [terraform, labs/etapa-02/terraform, labs/etapa-07/terraform, projeto-final/terraform]
+    defaults:
+      run:
+        working-directory: ${{ matrix.pasta }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
